@@ -62,6 +62,7 @@ install() {
   if [ "${TERRARIA_VERSION:-latest}" = "latest" ]; then
     LogInfo "Fetching latest Terraria version..."
     if ! TERRARIA_VERSION=$(resolve_latest_terraria_version); then
+      [ -x /terraria/TerrariaServer.bin.x86_64 ] && { LogWarn "Download failed, booting with current files"; return 0; }
       LogError "Failed to fetch latest Terraria version"
       exit 1
     fi
@@ -75,7 +76,8 @@ install() {
   local tmp_extract="/tmp/terraria-extract"
 
   LogInfo "Downloading from: ${download_url}"
-  if ! wget -q --show-progress -O "${tmp_zip}" "${download_url}"; then
+  if ! wget -q --show-progress --timeout=30 --tries=3 -O "${tmp_zip}" "${download_url}"; then
+    [ -x /terraria/TerrariaServer.bin.x86_64 ] && { LogWarn "Download failed, booting with current files"; return 0; }
     LogError "Failed to download Terraria server version ${TERRARIA_VERSION}"
     exit 1
   fi
